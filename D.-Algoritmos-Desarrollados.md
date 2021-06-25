@@ -253,3 +253,61 @@ Dado que la información en dos discos está guardada en forma distribuida y en 
             actual_block++;
         }
     }
+
+***
+# Huffman
+El Huffman Code es un algoritmo de compresión de información sin perdida, la idea es asignar a cada uno de los caracteres de entrada un camino o código, donde este se encuentra basado en la frecuencia de aparición de cada uno de los caracteres, donde el código de carácter más frecuente será a su vez el más pequeños, por ende, el carácter menos frecuente contará con el código más extenso.
+Ahora se ejemplifica lo anterior mediante el respectivo código del cálculo de la frecuencia de los respectivos caracteres:
+
+`
+
+    void Huffman::calcFreq(std::string str, int n) {
+        for (int i=0; i<str.size(); i++){
+            freq[str[i]]++;
+         }
+    }
+
+
+`
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
