@@ -2,7 +2,7 @@
 
 El Controller Node se encarga de guardar la información en bits, junto con su paridad, de forma distribuida entre los diferentes discos. Además, permite interpretar los bits para obtener la información original y también puede recontruir la información si un disco falla.
 
-## Almacenamiento de información
+### Almacenamiento de información
 
 Para guardar información, se toma un string (puede obtenerse de un archivo de texto) y este se divide en chars. Una vez se tiene la información convertida en chars, se convierten cada char en bitsets de 8 bits y se guarda 4 bits en cada disco, en un tercer disco se almacena la paridad (se utiliza paridad distribuida). A continuación se observa el respectivo código encargado de realizar tales funciones:
 
@@ -82,3 +82,94 @@ Para guardar información, se toma un string (puede obtenerse de un archivo de t
         usedMemory += charVector.size();
         std::cout << "usedMemory (bytes): " << usedMemory << std::endl;
     }
+
+
+### Obtención de Información Guardada
+
+Para obtener la información guardada en forma de bits, solo se deben unir los bits almacenados en dos discos, se ignora el disco donde se almacenó la paridad, el cual según el bloque de los discos donde se almacenó la información. A continuación se muestra el código en detalle:
+
+    std::string ControllerNode::loadFromRaid(std::string block) {
+    
+        // determinar el disco en que se está la paridad
+        int iblock = std::stoi(block);
+        int counter= 0;
+        int paritydisk = 2;
+    
+        while (counter < iblock){
+            if (paritydisk == 0){
+                paritydisk = 2;
+                counter++;
+            }
+            else{
+                paritydisk--;
+                counter++;
+            }
+        }
+    
+        // obtiene la información
+        std::ifstream openPort1;
+        std::ifstream openPort2;
+    
+        if (paritydisk == 2){
+    
+            openPort1.open("../TECFS-Disk/Disks/Disk 0/block " + block + ".txt");
+            openPort2.open("../TECFS-Disk/Disks/Disk 1/block " + block + ".txt");
+        }
+        else if (paritydisk == 1){
+    
+            openPort1.open("../TECFS-Disk/Disks/Disk 0/block " + block + ".txt");
+            openPort2.open("../TECFS-Disk/Disks/Disk 2/block " + block + ".txt");
+        }
+        else if (paritydisk == 0){
+    
+            openPort1.open("../TECFS-Disk/Disks/Disk 1/block " + block + ".txt");
+            openPort2.open("../TECFS-Disk/Disks/Disk 2/block " + block + ".txt");
+        }
+    
+        std::vector<std::bitset<8>> byteVector;
+        int index = 0;
+        // lee y une los bits
+        while (!openPort1.eof()){
+            std::bitset<8> charBytes(0);
+            std::bitset<4> charBits(0);
+            openPort1 >> charBits;
+            charBytes.set(7, charBits[3]);
+            charBytes.set(6, charBits[2]);
+            charBytes.set(5, charBits[1]);
+            charBytes.set(4, charBits[0]);
+            byteVector.push_back(charBytes);
+        }
+        openPort1.close();
+        byteVector.pop_back();
+        std::ofstream ofs("../TECFS-Disk/metadata.txt");
+    
+        while (!openPort2.eof() && index < byteVector.size()){
+            std::bitset<4> charBits(0);
+            openPort2 >> charBits;
+            byteVector.at(index).set(3, charBits[3]);
+            byteVector.at(index).set(2, charBits[2]);
+            byteVector.at(index).set(1, charBits[1]);
+            byteVector.at(index).set(0, charBits[0]);
+    
+            // convierte y escribe bytes a char
+            unsigned long i = byteVector.at(index).to_ulong();
+            unsigned char c = static_cast<unsigned char>( i );
+            if (ofs) {
+                ofs << c;
+            }
+    
+            index++;
+        }
+        openPort2.close();
+        ofs.close();
+    
+        // lee la info  de metadata
+        std::string data;
+        openPort1.open("../TECFS-Disk/metadata.txt");
+        while (!openPort1.eof()){
+            openPort1 >> data;
+        }
+    
+        return data;
+    }
+
