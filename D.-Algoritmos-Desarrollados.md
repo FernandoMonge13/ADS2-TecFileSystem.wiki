@@ -2,6 +2,8 @@
 
 El Controller Node se encarga de guardar la información en bits, junto con su paridad, de forma distribuida entre los diferentes discos. Además, permite interpretar los bits para obtener la información original y también puede recontruir la información si un disco falla.
 
+## Almacenamiento de información
+
 Para guardar información, se toma un string (puede obtenerse de un archivo de texto) y este se divide en chars. Una vez se tiene la información convertida en chars, se convierten cada char en bitsets de 8 bits y se guarda 4 bits en cada disco, en un tercer disco se almacena la paridad (se utiliza paridad distribuida). A continuación se observa el respectivo código encargado de realizar tales funciones:
 
       void ControllerNode::saveInRaid(std::string data) {
