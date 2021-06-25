@@ -1,1 +1,3 @@
-.
+TEC File System es un sistema de archivos basado en registros que se asemeja mucho a una base de 
+datos NoSQL, el mismo se encuentra construido mediante una arquitectura distribuida llamada “Shared Disk 
+Architecture”, donde el objetivo principal de este es la implementación de RAIDS,  donde almacenará un conjunto de libros, estos deberán ser divididos y  almacenados en los distintos discos pertenecientes al RAID, donde si unos de los discos llegase a fallar, deberá ser reconstruido mediante paridad, por otra parte se deberán mostrar coincidencias que presenten los distintos libros con una palabra brinda por el usuario.
