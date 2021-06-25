@@ -1,1 +1,1 @@
-.
+![](https://github.com/FernandoMonge13/ADS2-TecFileSystem/blob/main/Diagrama%20de%20Clases%20Proyecto%203.svg)
