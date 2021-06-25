@@ -174,3 +174,82 @@ Para obtener la información guardada en forma de bits, solo se deben unir los b
     }
 
 ### Recuperación de Información tras Perder un Disco
+
+Dado que la información en dos discos está guardada en forma distribuida y en un tercer disco se guardaba la paridad, basta con aplicar XOR a la información de los 2 discos para reconstruir la información del disco faltante. A continuación se muestra su respectivo codigo:
+
+    void ControllerNode::recoverData() {
+    
+        std::string pathDiskGood;
+        std::string pathDiskGood2;
+        std::string pathDiskToReconstruct;
+    
+        bool missingDisk = false;
+    
+        // Determina si en realidad falta un disco, en cuyo caso distingue los discos funcionales para realizar la recuperación
+        if (mkdir("../TECFS-Disk/Disks/Disk 2", 0777) != -1) {
+    
+            std::cout << "Directory created" << std::endl;
+            pathDiskGood = "../TECFS-Disk/Disks/Disk 0/block ";
+            pathDiskGood2 = "../TECFS-Disk/Disks/Disk 1/block ";
+            pathDiskToReconstruct = "../TECFS-Disk/Disks/Disk 2/block ";
+            missingDisk = true;
+        }
+        else if (mkdir("../TECFS-Disk/Disks/Disk 1", 0777) != -1){
+    
+            pathDiskGood = "../TECFS-Disk/Disks/Disk 0/block ";
+            pathDiskGood2 = "../TECFS-Disk/Disks/Disk 2/block ";
+            pathDiskToReconstruct = "../TECFS-Disk/Disks/Disk 1/block ";
+            missingDisk = true;
+        }
+        else if (mkdir("../TECFS-Disk/Disks/Disk 0", 0777) != -1){
+    
+            pathDiskGood = "../TECFS-Disk/Disks/Disk 1/block ";
+            pathDiskGood2 = "../TECFS-Disk/Disks/Disk 2/block ";
+            pathDiskToReconstruct = "../TECFS-Disk/Disks/Disk 0/block ";
+            missingDisk = true;
+        }
+        else {
+    
+            std::cerr << "Error :  " << strerror(errno) << std::endl;
+            std::cout << "Ningun disco ha fallado, no es necesario recuperar información" << std::endl;
+        }
+    
+        // reconstruye la info
+        int actual_block = 0;
+        while (actual_block < blocks && missingDisk) {
+    
+            std::vector<std::bitset<4>> bitsetVector;
+    
+            std::ifstream openPort1;
+            openPort1.open( pathDiskGood + std::to_string(actual_block) + ".txt");
+    
+            // obtiene los bits de un bloque y los guarda en un vector
+            while (!openPort1.eof()) {
+                std::bitset<4> charBits(0);
+                openPort1 >> charBits;
+                bitsetVector.push_back(charBits);
+            }
+            bitsetVector.pop_back();
+            openPort1.close();
+    
+            openPort1.open(pathDiskGood2 + std::to_string(actual_block) + ".txt");
+    
+            int index = 0;
+            std::ofstream ofs(pathDiskToReconstruct + std::to_string(actual_block) + ".txt");
+            while (!openPort1.eof() && index < bitsetVector.size()) {
+                std::bitset<4> charBits(0);
+                openPort1 >> charBits;
+    
+                std::bitset<4> xorBits(0);
+                xorBits = (bitsetVector.at(index) ^ charBits);
+    
+                if (ofs) {
+                    ofs << xorBits << std::endl; // easy way, use the stream insertion operator   https://stackoverflow.com/questions/778378        /how-to-write-bitset-data-to-a-file
+                }
+                index++;
+            }
+            ofs.close();
+            openPort1.close();
+            actual_block++;
+        }
+    }
