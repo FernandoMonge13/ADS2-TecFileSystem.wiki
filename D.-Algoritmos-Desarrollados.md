@@ -173,3 +173,4 @@ Para obtener la información guardada en forma de bits, solo se deben unir los b
         return data;
     }
 
+### Recuperación de Información tras Perder un Disco
