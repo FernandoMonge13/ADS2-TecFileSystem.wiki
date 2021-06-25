@@ -271,6 +271,34 @@ Ahora se ejemplifica lo anterior mediante el respectivo código del cálculo de 
 `
 
 
+Por otra parte se muestra el proceso de codificación de los caracteres insertados, donde para este proceso es crucial conocer previamente la frecuencia de los distintos caracteres:
+
+`
+
+    void Huffman::HuffmanCodes(int size) {
+
+        struct MinHeapNode *left, *right, *top;
+        for (std::map<char, int>::iterator v=freq.begin(); v!=freq.end(); v++){
+            minHeap.push(new MinHeapNode(v->first, v->second));
+        }
+
+        while (minHeap.size() != 1){
+            left = minHeap.top();
+            minHeap.pop();
+            right = minHeap.top();
+            minHeap.pop();
+            top = new MinHeapNode('$', left->freq + right->freq);
+            top->left = left;
+            top->right = right;
+            minHeap.push(top);
+        }
+        storeCodes(minHeap.top(), "");
+    }
+
+
+`
+
+
 
 
 
